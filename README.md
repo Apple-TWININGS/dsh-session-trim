@@ -4,9 +4,7 @@ Trim a huge DeepSeek Harness (DSH) v4 `session.v4.jsonl(.zstd)` log down to a sm
 
 **English quick start:** install this directory as a local DSH plugin (**Plugins → Add plugin**), then run `/trim-sessions` to list large logs and `/trim-session <session-id> [--turns 20]` to preview. Add `--apply` to back up, validate, and replace a session that is **not open** in DSH. The CLI below remains available when DSH cannot start at all. Change history and verification notes: [CHANGELOG.md](CHANGELOG.md).
 
-**为什么需要它**：DSH 的 `/compact` / 自动 compaction 只折叠“给模型看的上下文”，按设计**不会删除磁盘日志**；而打开 session 时整份日志要载入内存。本工具保留「系统提示 + 切点时刻的 compaction checkpoint」作为旧历史摘要，再完整保留**最近 N 轮**的原始事件（turn/step、assistant、tool call/result…），因此会比新开一个空 session 更有连续性。默认 `--turns 20`，插件限制 1–50（推荐 15–30）。
-
-## 作为 DSH 插件使用（推荐）
+## 作为 DSH 插件使用（推荐）在同一个窗口继续与裁剪后的老Agent对话
 
 本目录同时是一个 Host-only DSH bundle（`package.json` + `cordis.patch.yml` + `index.js`）。安装方式：
 **Plugins → Add plugin** 选择本目录（或由 `plugin_manager` 安装本地目录），然后在任意会话的输入框运行（无需重启即可生效，若页面未刷新可重开一次）：
@@ -72,7 +70,6 @@ node trim_session.mjs --session <session-id> --turns 20 --apply
 **已知取舍**
 - 切点时刻 surface 上除 system + checkpoint 之外的旧节点不会带入模型上下文；它们只在原日志/备份里。checkpoint 是切点前某一时刻生成的，因此 checkpoint 之后到切点前那一小段旧内容可能既不在前缀摘要里、也不在保留的 N 轮里。
 - 最近 N 轮是**完整原始事件**（不做摘要）；最终模型 surface 可能明显变大，下次请求时 DSH 自己的 compaction 会按上下文窗口重新折叠。
-- 这只能减薄磁盘日志/加载压力，不会改变已经交给模型的上下文窗口大小。
 
 ## 安全与回滚
 
